@@ -28,7 +28,7 @@ main{min-width:0}.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:upp
 .plate-ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));column-gap:28px;border-top:1px solid var(--pl-rule);margin-top:20px}.plate-ledger.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.plate-part{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:13px 0;border-bottom:1px solid var(--pl-rule)}.plate-swatches{display:flex;flex-wrap:wrap;gap:4px;align-content:start;padding-top:4px}.plate .sw{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none;box-shadow:inset 0 0 0 1px rgba(21,32,43,.12)}.plate-part h3{font:600 14px/1.4 var(--sans);margin:0 0 3px;color:var(--pl-fg)}.plate-part h3 .num{font:500 12.5px var(--pl-mono);color:var(--pl-muted);margin-left:8px}.plate-part p{margin:0;font-size:13px;line-height:1.6;color:#2b3947}
 .plate .plate-census{margin-top:20px}.plate-census figcaption{margin:0 0 8px;color:var(--pl-fg);font-size:13px}.census-bar{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px}.census-bar span{display:block;min-width:3px}.census-key{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12.5px;color:var(--pl-muted)}.census-key li{display:flex;align-items:center;gap:6px}.census-key .plate-swatches{padding:0}.census-key .num{font-family:var(--pl-mono);color:var(--pl-fg)}.census-total{margin-left:auto}
 .plate-table-wrap{overflow-x:auto;margin-top:22px}.plate-table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}.plate-table caption{text-align:left;font:400 19px/1.3 var(--serif);color:var(--pl-fg);margin-bottom:6px}.plate-table th,.plate-table td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--pl-rule);vertical-align:top}.plate-table thead th{font:500 12px var(--sans);color:var(--pl-muted)}.plate-table .n{font-family:var(--pl-mono);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;padding-right:18px}.plate-table thead th.n{font-family:var(--sans)}.plate-table tbody th{font-weight:500;color:var(--pl-fg)}.plate-table td{color:#2b3947}
-.plate-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:26px;align-items:start}.plate-fig{min-width:0}.plate-fig h3{font:400 19px/1.3 var(--serif);margin:0 0 9px;color:var(--pl-fg)}
+.plate-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:26px;align-items:start}.plate-fig{min-width:0}.plate-fig.wide{grid-column:1/-1}.plate-fig h3{font:400 19px/1.3 var(--serif);margin:0 0 9px;color:var(--pl-fg)}
 .plate-notes{margin-top:26px}.plate-figs.single .plate-notes{margin-top:0}.plate-figs.single .plate-notes ul{grid-template-columns:minmax(0,1fr)}.plate-notes h3{font:400 19px/1.3 var(--serif);margin:0 0 4px;color:var(--pl-fg)}.plate-notes ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}.plate-notes li{font-size:13px;line-height:1.6;color:#2b3947;border-top:1px solid var(--pl-rule);padding-top:9px}.plate-notes b{font-weight:600;color:var(--pl-fg)}
 .plate-source{font-size:12px;color:var(--pl-muted);margin:20px 0 0;border-top:1px solid var(--pl-rule);padding-top:12px}
 @media(max-width:860px){.plate-figs{grid-template-columns:minmax(0,1fr)}.plate-ledger.cols-2{grid-template-columns:minmax(0,1fr)}.plate-figs.single .plate-notes{margin-top:4px}}
@@ -46,3 +46,182 @@ main{min-width:0}.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:upp
 @media print{.lecture-row,.press-row{break-inside:avoid}.language-badge{border:1px solid var(--line);background:none}.course-archive{border:0}}
 
 .publication-status{font-size:13px;line-height:1.75;color:var(--accent);border-left:2px solid #b7ccbd;padding-left:14px;margin:18px 0}
+
+/* Finite landmark example and the published intrinsic-dimension experiments. */
+.dimension-study {
+  --dimensions-rule: #c9d8d1;
+  --dimensions-muted: #465d56;
+  container-type: inline-size;
+  margin: 0 0 2.5rem;
+  color: #233b36;
+  line-height: 1.6;
+}
+.dimension-study h2, .dimension-study h3 { font-weight: 400; font-family: var(--serif); line-height: 1.16; margin: 0 0 .65rem; }
+.dimension-study h2 { font-size: clamp(1.65rem, 4.6cqi, 2.1rem); }
+.dimension-study h3 { font-size: clamp(1.45rem, 3.8cqi, 1.8rem); }
+.dimension-study p { margin: .5rem 0 1rem; }
+.dimension-study sub, .dimension-study sup { line-height: 0; }
+.dimensions-explorer { padding: clamp(1rem, 3.5%, 1.8rem); border: 1px solid var(--dimensions-rule); border-top: 3px solid #34786c; border-radius: 6px; background: #f1f5f0; }
+.dimension-study fieldset { padding: 0; margin: 1.1rem 0 0; min-inline-size: 0; border: 0; }
+.dimension-study legend { padding: 0; margin-bottom: .5rem; font-size: .92rem; font-weight: 600; }
+.dimensions-picker > input { position: absolute; width: 1px; height: 1px; margin: 0; clip-path: inset(50%); overflow: hidden; }
+.dimensions-picker > label {
+  display: inline-block; min-width: 3.35rem; padding: .4rem .7rem; border: 1px solid #93aaa1; border-radius: 4px;
+  text-align: center; color: #214e44; background: white; font-size: .94rem; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.dimensions-picker > input:checked + label { font-weight: 600; color: white; background: #21685c; border-color: #21685c; }
+.dimensions-picker > input:focus-visible + label { outline: 3px solid #914d25; outline-offset: 3px; }
+.dimensions-views > figure, .dimensions-fractal-panel { display: none; margin: 0; }
+#landmarks-1:checked ~ .dimensions-views #landmarks-view-1,
+#landmarks-4:checked ~ .dimensions-views #landmarks-view-4,
+#landmarks-16:checked ~ .dimensions-views #landmarks-view-16,
+#landmarks-64:checked ~ .dimensions-views #landmarks-view-64,
+#sphere-2:checked ~ .dimensions-views #sphere-view-2,
+#sphere-3:checked ~ .dimensions-views #sphere-view-3,
+#sphere-4:checked ~ .dimensions-views #sphere-view-4 { display: grid; }
+.dimensions-map-view, .dimensions-risk-view {
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); align-items: center;
+  border: 1px solid var(--dimensions-rule); border-radius: 5px; background: white;
+}
+.dimensions-views { margin-top: .9rem; }
+.dimensions-map-view > figcaption, .dimensions-risk-view > figcaption { padding: .5rem clamp(1rem, 2.5cqi, 1.5rem); border-left: 1px solid var(--dimensions-rule); }
+.dimensions-image { display: block; padding: .65rem; text-align: center; }
+.dimensions-image img { display: block; width: 100%; height: auto; margin: 0 auto; }
+.dimensions-map-view .dimensions-image img { max-width: 27rem; }
+.dimensions-image span, .dimension-study .dimensions-link { color: var(--accent); font-size: .9rem; text-decoration: underline; text-underline-offset: .18em; }
+.dimensions-image span { display: inline-block; margin: .15rem 0; }
+.dimensions-image:focus-visible { outline-offset: -3px; }
+.dimensions-metric-label { display: block; font-weight: 600; font-size: .94rem; }
+.dimensions-metric { display: block; font: 400 clamp(2.4rem, 6.5cqi, 3.3rem)/1.12 var(--serif); color: #21685c; font-variant-numeric: tabular-nums; }
+.dimensions-map-view figcaption p { margin: .65rem 0 .9rem; }
+.dimensions-map-key { list-style: none; padding: 0; margin: 0; font-size: .94rem; }
+.dimensions-map-key li { display: flex; align-items: center; gap: .55rem; }
+.dimensions-dot { width: .58rem; height: .58rem; background: #203a3a; border-radius: 50%; margin-inline: .22rem; }
+.dimensions-star { color: #b84e23; font-size: 1.17rem; width: 1.02rem; text-align: center; }
+.dimension-study .dimensions-note, .dimensions-fractal-panel figcaption, .dimension-study .dimensions-credit { font-size: .94rem; color: var(--dimensions-muted); }
+.dimensions-explorer > p:last-child { margin: 1rem 0 0; }
+.dimensions-results { margin-top: 1.85rem; }
+.dimensions-fractal-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3cqi, 1.55rem);
+  align-items: start; padding: clamp(.75rem, 2.5cqi, 1.35rem); border: 1px solid var(--dimensions-rule); border-radius: 5px; background: white;
+}
+.dimensions-table { border-collapse: collapse; width: 100%; font-size: .94rem; font-variant-numeric: tabular-nums; }
+.dimensions-table caption { padding: 0 0 .65rem; text-align: left; color: var(--dimensions-muted); font-size: .9rem; }
+.dimensions-table th, .dimensions-table td { text-align: right; padding: .45rem .3rem; border-bottom: 1px solid #dbe2dc; }
+.dimensions-table th:first-child { text-align: left; }
+.dimensions-table thead th { color: var(--dimensions-muted); font-weight: 600; line-height: 1.22; vertical-align: bottom; }
+.dimensions-table tbody th { font-weight: 400; }
+.dimensions-table label { display: flex; align-items: center; gap: .4rem; cursor: pointer; }
+.dimensions-table input { flex: none; margin: 0; accent-color: #21685c; width: 1rem; height: 1rem; }
+.dimensions-table input:focus-visible { outline: 2px solid #914d25; outline-offset: 2px; }
+.dimensions-table tr:has(:checked) { background: #eaf2ec; }
+.dimensions-fractal-data .dimensions-note { margin: 1rem 0 .35rem; }
+.dimensions-fractal-data .dimensions-references { margin: 0; }
+.dimensions-fractal-panel { margin: 0; text-align: center; }
+.dimensions-fractal-panel .dimensions-image { padding: 0; }
+.dimensions-fractal-panel .dimensions-image img { max-width: 24rem; }
+.dimensions-fractal-panel figcaption { text-align: left; margin-top: .55rem; }
+.dimensions-fractals:has(#fractal-cantor:checked) #width-cantor,
+.dimensions-fractals:has(#fractal-weierstrass:checked) #width-weierstrass,
+.dimensions-fractals:has(#fractal-carpet:checked) #width-carpet,
+.dimensions-fractals:has(#fractal-menger:checked) #width-menger,
+.dimensions-fractals:has(#fractal-lorenz:checked) #width-lorenz { display: block; }
+@supports not selector(:has(input:checked)) {
+  .dimensions-fractal-panel { display: block; margin-bottom: 1rem; }
+}
+.dimensions-risk { margin-top: 1.3rem; border-block: 1px solid var(--dimensions-rule); }
+.dimensions-risk > summary { padding: .85rem 0; color: #21685c; font-weight: 600; cursor: pointer; }
+.dimensions-risk .dimensions-views { margin-bottom: .8rem; }
+.dimensions-risk-view { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+.dimensions-risk-view figcaption { padding: .5rem .85rem; }
+.dimension-study .dimensions-credit { margin: .8rem 0 0; }
+@container (max-width: 39rem) {
+  .dimensions-map-view, .dimensions-risk-view, .dimensions-fractal-layout { grid-template-columns: minmax(0, 1fr); }
+  .dimensions-map-view > figcaption, .dimensions-risk-view > figcaption { border-left: 0; border-top: 1px solid var(--dimensions-rule); padding: 1rem; }
+  .dimensions-fractal-layout { gap: 1.2rem; }
+  .dimensions-map-view .dimensions-image img { max-width: 20rem; }
+}
+@media print {
+  .dimension-study figure, .dimensions-table { break-inside: avoid; }
+}
+
+/* The informativeness of the gradient revisited */
+.gradient-study { margin: 0 0 38px; min-width: 0; }
+.gradient-section { margin: 0 0 34px; padding: clamp(16px, 3vw, 30px); background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.gradient-section h2 { margin: 0 0 9px; font: 400 clamp(25px, 3.2vw, 33px)/1.15 var(--serif); letter-spacing: -.028em; }
+.gradient-section h3 { margin: 0; font: 400 23px/1.18 var(--serif); letter-spacing: -.025em; }
+.gradient-section p { margin: 0; font-size: 15px; line-height: 1.6; }
+.gradient-source { color: #205e58; font-size: .94em; font-weight: 600; text-decoration: underline; }
+.gradient-picker { min-width: 0; margin: 20px 0 0; padding: 0; border: 0; }
+.gradient-picker legend { padding: 0; margin: 0 0 8px; color: #455854; font-size: 13px; font-weight: 650; }
+.gradient-picker > input { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.gradient-picker > label { display: inline-block; margin: 0 5px 7px 0; padding: 5px 13px; border: 1px solid #aabbb3; border-radius: 4px; color: #35554e; font-size: 14px; line-height: 1.6; cursor: pointer; }
+.gradient-picker > input:checked + label { background: #23665e; color: white; border-color: #23665e; }
+.gradient-picker > input:focus-visible + label { outline: 3px solid #ad693a; outline-offset: 2px; }
+.gradient-panel { display: none; }
+#gradient-overview:checked ~ .gradient-views #gradient-panel-overview,
+#gradient-detail:checked ~ .gradient-views #gradient-panel-detail { display: block; }
+.gradient-plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 7px 0 10px; }
+.gradient-plot { border: 1px solid #d6e0da; border-radius: 4px; margin: 0; min-width: 0; overflow: hidden; }
+.gradient-plot figcaption { display: grid; gap: 1px; padding: 11px 14px 0; line-height: 1.35; }
+.gradient-plot figcaption span { color: #254d46; font: 400 20px/1.3 var(--serif); }
+.gradient-plot figcaption small { color: #614832; font-size: 13px; }
+.gradient-plot img, .gradient-original img { width: 100%; display: block; height: auto; }
+.gradient-plot a, .gradient-original > a { display: block; cursor: zoom-in; }
+.gradient-section .gradient-reading { color: #405752; font-size: 14px; }
+.gradient-original, .gradient-proof { margin-top: 17px; border-top: 1px solid #dce4df; padding-top: 10px; }
+.gradient-original summary, .gradient-proof summary { width: fit-content; color: #27635b; font-size: 14px; font-weight: 600; cursor: pointer; }
+.gradient-original > a { margin: 9px 0; }
+.gradient-original p, .gradient-proof p { color: #465b54; font-size: 14px; }
+.gradient-proof p { margin-top: 8px; }
+.gradient-diagram { margin: 20px 0 0; }
+.gradient-factor-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.gradient-factor { display: flex; flex-direction: column; align-items: center; padding: 15px 16px 13px; border: 1px solid; border-top-width: 3px; border-radius: 4px; text-align: center; }
+.gradient-family { background: #f2f7f3; border-color: #bbd1c6; border-top-color: #30776d; }
+.gradient-input { background: #fbf6ee; border-color: #e3d1bb; border-top-color: #a1643c; }
+.gradient-factor h3 { font-size: clamp(18px, 2vw, 22px); margin: 0 0 7px; }
+.gradient-factor p { font-size: 14px; line-height: 1.45; }
+.gradient-grid { width: 182px; max-width: 100%; height: 111px; margin: 12px auto 0; }
+.gradient-grid text { font: 11px var(--sans); text-anchor: middle; fill: #354c46; }
+.gradient-grid .gradient-quarter { font: 500 17px var(--serif); fill: #19564e; }
+.gradient-factor .gradient-example { color: #495d56; font-size: 13px; margin: 0 0 13px; }
+.gradient-term { width: 100%; padding-top: 8px; margin-top: auto; border-top: 1px solid #c7d6cb; font-size: 13px; line-height: 1.45; font-weight: 650; color: #20564d; }
+.gradient-input .gradient-term { color: #764429; border-color: #e4d5c1; }
+.gradient-mobile-plus { display: none; }
+.gradient-join { position: relative; height: 31px; }
+.gradient-join::before { content: ''; position: absolute; inset: 0 calc(25% - 4px) auto; height: 12px; border: solid #77958a; border-width: 0 1.5px 1.5px; }
+.gradient-join i { position: absolute; left: 50%; top: 12px; height: 15px; border-left: 1.5px solid #77958a; }
+.gradient-join i::after { content: ''; position: absolute; left: -4.5px; bottom: 0; width: 7px; height: 7px; border: solid #597b70; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.gradient-result { max-width: 600px; margin: 0 auto; padding: 11px 18px 13px; border: 1px solid #b7cfc4; border-radius: 4px; background: #edf3ef; text-align: center; }
+.gradient-result strong, .gradient-result span { display: block; }
+.gradient-result strong { font: 400 22px/1.3 var(--serif); color: #244f48; margin-bottom: 4px; }
+.gradient-result span { font-size: 14px; line-height: 1.5; }
+.gradient-proof .gradient-equation { font: 19px/1.8 var(--serif); color: #264e46; }
+.gradient-app-list { margin: 15px 0 22px; padding: 0 0 0 1.85em; }
+.gradient-app-list li { padding: 12px 0 13px 5px; border-top: 1px solid #dce4df; }
+.gradient-app-list li::marker { color: #437469; font: 19px var(--serif); }
+.gradient-app-list h3 { margin-bottom: 6px; }
+.gradient-crypto { padding: 17px 20px; background: #edf4ef; border-left: 3px solid #30776d; }
+.gradient-crypto h3 { font-size: clamp(22px, 2.5vw, 28px); color: #214b42; margin-bottom: 6px; }
+.gradient-crypto p { font-size: 14px; }
+@media (max-width: 650px) {
+  .gradient-section { padding: 16px; margin-bottom: 22px; }
+  .gradient-plots, .gradient-factor-pair { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .gradient-plot figcaption { padding-top: 9px; }
+  .gradient-factor-pair { gap: 0; }
+  .gradient-factor { padding: 13px 15px; }
+  .gradient-mobile-plus { display: block; color: #4e7366; font: 23px/1.1 var(--serif); text-align: center; }
+  .gradient-join { height: 26px; }
+  .gradient-join::before { display: none; }
+  .gradient-join i { top: 0; height: 21px; }
+  .gradient-crypto { padding: 13px 15px; }
+}
+
+/* Recent work · thumbnail of the plate's wheel: six observed bits leave one multiplier */
+.modular-preview img { display: block; margin-bottom: 8px; }
+.modular-preview figcaption { font-size: 12.5px; line-height: 1.4; text-transform: none; letter-spacing: 0; color: #315b51; }
+@media (max-width: 520px) {
+  .feature:has(.modular-preview) { grid-template-columns: minmax(0, 1fr); }
+  .modular-preview { display: block; }
+  .modular-preview img { height: 170px; }
+}
