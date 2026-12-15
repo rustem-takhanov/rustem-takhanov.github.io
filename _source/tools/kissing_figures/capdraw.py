@@ -85,7 +85,8 @@ def _font_path(role):
 def subset_woff(role, chars):
     from fontTools import subset
     from fontTools.ttLib import TTFont
-    font = TTFont(str(_font_path(role)))
+    # keep the source font's timestamp so that regenerated SVGs are byte-identical
+    font = TTFont(str(_font_path(role)), recalcTimestamp=False)
     cmap = font.getBestCmap()
     usable = sorted({c for c in chars if ord(c) in cmap})
     if not usable:

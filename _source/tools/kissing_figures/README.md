@@ -28,6 +28,8 @@ KISSING_FONT_DIR=/path/to/fonts python3 tools/kissing_figures/generate.py
 
 The font directory must be supplied explicitly; the generator reports a missing
 directory or font file rather than relying on a path from its original computer.
+Font subsets keep the source fonts' timestamps, so the same font checkouts and fontTools
+version reproduce the SVG files byte for byte.
 
 Optional: set `KISSING_CERT_DIR` to the unpacked `kissing_final_certificates` folder of
 `github.com/k-nic/kissing_d25-31`; the script then re-derives the angles of the slack figure
@@ -47,9 +49,31 @@ the supplied angles are used and no certificate recomputation is performed.
 - The lifting slice: 12 caps, 24 contacts, each removed owner overlapping its three lifted
   points.
 
+## Other plates that use these helpers
+
+`../modular_bits_figures.py` draws the plate for Learning from Modular Bits, and a text-free
+thumbnail of its wheel for the home page, with `capdraw.py` and `platemath.py`; it writes
+`../../illustrations/modular_bits_svg/*.svg`. It needs the same
+fonts and `KISSING_FONT_DIR`, but not NumPy:
+
+```bash
+KISSING_FONT_DIR=/path/to/fonts python3 tools/modular_bits_figures.py
+```
+
+Before drawing it checks its toy instances: the two lists of examples modulo 61 (each label
+keeps 30 of the 60 multipliers and only c = 16 survives), the identity behind the arcs of the
+second list, and the toy key with p = 1021, whose ciphertext must decrypt correctly.
+
+`../multilayer_rf_figures.py` draws the plate for Multi-layer random features with the same helpers and writes `../../illustrations/multilayer_rf_svg/*.svg`. It also needs NumPy, samples about three million random networks (around two minutes) and accepts `--cache FILE` to reuse the sampled statistics while adjusting the drawings.
+
+`../conditional_krr_figures.py` draws the plate for Conditional KRR and writes `../../illustrations/conditional_krr_svg/*.svg`. It needs NumPy, computes the paper's Fourier example (the kernel 1 + Σ i⁻⁴ cos i(x − y) in closed form), checks Theorem 3.2 on the drawn data and the exact cost-of-conditioning formula against Monte Carlo, and takes about two minutes for the statistics of its third figure; `--cache FILE` reuses them while adjusting the drawings.
+
 ## Files
 
 - `capdraw.py`: SVG document, font subsetting and the orthographic cap-globe renderer.
+- `platemath.py`: a small typesetter for formulas in plate SVGs (italic variables, sub- and
+  superscripts, fractions, square roots, tilde and hat accents, norms, upright operator names such
+  as cos and arg min), measured with the embedded fonts so formulas can be centred and boxed.
 - `data.py`: the exact constructions and their checks.
 - `figures.py`: the eleven figures.
 - `generate.py`: entry point; writes `../../illustrations/kissing_svg/*.svg`.

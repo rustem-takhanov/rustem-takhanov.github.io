@@ -170,36 +170,6 @@ def _pairwise():
         'https://cic.iacr.org/p/1/3/32','Original mathematical illustration')
 
 
-def _gradient_information():
-    c=Canvas('Input collision entropy and variation of gradients across targets', 'What information survives in a gradient?')
-    c.text(242,98,'Input collisions',25,INK,'middle')
-    c.text(752,98,'Variation across targets',25,INK,'middle')
-    # Exact uniform four-point distribution; matched pairs are the collision event.
-    left=108;top=137;size=57
-    for i in range(4):
-        for j in range(4):
-            c.rect(left+j*size,top+i*size,size-6,size-6,TEAL if i==j else PALE,radius=5)
-    c.text(227,398,'P(X = X′) = 1/4',24,TEAL,'middle',family='Georgia, serif')
-    c.text(227,435,'Ec = −log Σ pᵢ²',25,TEAL,'middle',family='Georgia, serif')
-    c.arrow(400,250,554,250,GOLD,2.8,12)
-    c.text(478,218,'ε, Ec',26,GOLD,'middle',family='Georgia, serif')
-    ox=630;oy=355
-    _axes(c,ox,oy,285,215)
-    # Schematic nearby vectors, not a simulation or experimental claim.
-    tips=[(828,176),(835,186),(842,181),(826,190),(837,174),(846,192)]
-    c.raw(f'<path d="M630 355 L819 160 Q859 166 865 201 Z" fill="{PALE}"/>')
-    for i,(x,y) in enumerate(tips):
-        c.arrow(ox,oy,x,y,TEAL if i%2==0 else GOLD,2,8)
-        c.circle(x,y,4,TEAL if i%2==0 else GOLD)
-    c.circle(ox,oy,6,INK)
-    c.text(754,398,'Different targets, similar gradients',22,MUTED,'middle')
-    c.text(754,435,'variance depends on ε and Ec',24,TEAL,'middle',family='Georgia, serif')
-    return figure(c,
-        'The diagonal of a four-by-four grid marks collisions between independent draws from a uniform four-point distribution. Nearby arrows schematically represent similar learning gradients for different target functions.',
-        'The diagonal marks matching independent inputs in a uniform four-point example. The paper bounds variation of the learning gradient across target functions using collision entropy and a parameter measuring pairwise dependence. Gradient arrows are schematic, not experimental results.',
-        'https://arxiv.org/abs/2505.22158')
-
-
 def build_figures():
     return {
         'sample-monotonization':_monotonization(),
@@ -207,5 +177,4 @@ def build_figures():
         'autoencoders-jacobian-rank':_autoencoder(),
         'gradient-descent-high-frequency':_high_frequency(),
         'pairwise-independence':_pairwise(),
-        'gradient-informativeness':_gradient_information(),
     }

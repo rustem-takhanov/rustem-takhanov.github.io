@@ -4,8 +4,8 @@ from pathlib import Path
 from html import escape
 from urllib.parse import quote
 from collections import defaultdict
-import json, math, shutil, zipfile, re
-from illustrations import build_illustrations
+import json, shutil, zipfile, re
+from illustrations import build_illustrations, modular_bits
 
 ROOT=Path(__file__).resolve().parent
 DIST=ROOT/'dist'
@@ -46,25 +46,6 @@ def resource_links(p,detail=True):
 def paper_actions(p):
  return '<div class="paper-actions">'+''.join(external(l['url'],l['label'],'button primary' if i==0 else 'button','file' if i==0 else 'external') for i,l in enumerate(p['resources']))+'</div>'
 
-def cell_svg():
- pts=[]
- for a in range(4):
-  for s in [-1,1]:v=[0]*4;v[a]=s;pts.append(v)
- pts += [[.5 if (i>>k)&1 else -.5 for k in range(4)] for i in range(16)]
- edges=[(i,j) for i in range(24) for j in range(i) if abs(sum(x*y for x,y in zip(pts[i],pts[j]))-.5)<1e-9]
- assert len(edges)==96
- proj=[]
- for p in pts:
-  v=p.copy()
-  for a,b,t in [(0,3,.72),(1,2,.758),(0,2,.55),(1,3,.35)]:
-   x,y=v[a],v[b];v[a]=x*math.cos(t)-y*math.sin(t);v[b]=x*math.sin(t)+y*math.cos(t)
-  proj.append((110+98*v[0],110+98*v[1]))
- svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"><title>Orthogonal projection of a regular 24-cell</title><circle cx="110" cy="110" r="98" fill="none" stroke="#cddcd1" stroke-width=".5"/>']
- for i,j in edges:
-  x,y=proj[i];a,b=proj[j];svg.append(f'<path d="M{x:.3f} {y:.3f}L{a:.3f} {b:.3f}" stroke="#56806a" stroke-opacity=".42" stroke-width=".7"/>')
- for i,(x,y) in enumerate(proj):svg.append(f'<circle cx="{x:.3f}" cy="{y:.3f}" r="3" fill="'+('#af8854' if i<8 else '#2f6956')+'" stroke="#edf3ee" stroke-width=".9"/>')
- return ''.join(svg)+'</svg>'
-
 def layout(body,path,title='Rustem Takhanov',active='',description=None):
  prefix='../'*(len(Path(path).parts)-1) or './'
  nav=''.join('<a href="'+R+route+'/"'+(' aria-current="page"' if active==route else '')+'>'+label+'</a>' for route,label in [('publications','Publications'),('talks','Talks'),('teaching','Teaching'),('miscellaneous','Miscellaneous'),('links','Links')])
@@ -85,22 +66,25 @@ def recent_row(slug):
  return '<article class="recent-row"><span class="recent-year">'+str(p['year'])+'</span><div><h3><a href="'+internal(slug)+'">'+E(p['title'])+'</a></h3><div class="recent-meta"><span>'+E(p['venue'])+'</span> &nbsp;·&nbsp; '+E(' · '.join(p['authors']))+'</div></div></article>'
 
 def home():
- p=BY_SLUG['quaternionic-kissing']
+ p=BY_SLUG['learning-from-modular-bits']
  research=[('Machine learning theory','Other ML'),('Kissing arrangements & discrete geometry','Kissing numbers'),('Dimension reduction & PCA','Other ML'),('Constraint satisfaction & optimization','Constraint satisfaction'),('Kernel methods','Kernel methods'),('Conditional random fields & prediction','Language modeling')]
  return '''<section class="hero"><p class="eyebrow">Mathematics · Nazarbayev University</p><h1>Mathematics, computation<br>&amp; <em>machine learning.</em></h1><p class="intro">I am an Assistant Professor in the Department of Mathematics at <a href="https://nu.edu.kz/" target="_blank" rel="noopener noreferrer">Nazarbayev University</a> in Astana, Kazakhstan.</p><p class="intro">My research explores the mathematical foundations of learning and optimization, from kernel methods and dimension reduction to constraint satisfaction. My recent work also investigates kissing arrangements and the geometry of high-dimensional spaces.</p></section>
 <section class="section" aria-labelledby="research-title"><div class="section-top"><h2 id="research-title">Research interests</h2></div><ul class="research-list">'''+''.join('<li><a href="'+R+'publications/?topic='+quote(topic)+'">'+E(label)+'</a></li>' for label,topic in research)+'''</ul></section>
 <section class="section" aria-labelledby="recent-title"><div class="section-top"><h2 id="recent-title">Recent work</h2><a class="text-link" href="@ROOT@publications/">All publications '''+icon('arrow')+'''</a></div>
-<article class="feature"><div><div class="feature-label">Featured research &nbsp; / &nbsp; 2026</div><h3><a href="'''+internal(p['slug'])+'">'+E(p['title'])+'''</a></h3><p>Three quaternionic factors offer a new perspective on kissing arrangements in twelve dimensions.</p><a class="text-link" href="'''+internal(p['slug'])+'">Explore the paper '+icon('arrow')+'''</a></div><figure class="feature-figure"><img src="@ROOT@assets/cell.svg" width="220" height="220" alt="A two-dimensional projection of a regular 24-cell"><figcaption>A 24-cell, projected</figcaption></figure></article>'''+recent_row('conditional-krr')+recent_row('intrinsic-dimensions')+'''</section>
+<article class="feature"><div><div class="feature-label">arXiv preprint &nbsp; / &nbsp; '''+str(p['year'])+'''</div>
+<h3><a href="'''+internal(p['slug'])+'">'+E(p['title'])+'''</a></h3>
+<p>'''+E(p['summary'])+'''</p><a class="text-link" href="'''+internal(p['slug'])+'''">Explore the paper</a></div>
+'''+modular_bits.preview(R+'assets/papers/')+'''</article>'''+recent_row('conditional-krr')+recent_row('intrinsic-dimensions')+'''</section>
 <section class="section" aria-labelledby="education-title"><div class="section-top"><h2 id="education-title">Education</h2></div><div class="education-row"><div class="education-degree">Ph.D.</div><div><div class="education-title">Computer Science</div><div class="education-place">Dorodnitsyn Computing Center, Russian Academy of Sciences</div><p class="education-thesis">“Predicate description of supplementary constraints in pattern recognition problems”</p></div></div><div class="education-row"><div class="education-degree">M.A.</div><div><div class="education-title">Applied Mathematics and Physics</div><div class="education-place">Moscow Institute of Physics and Technology</div><p class="education-thesis">“Some estimations of generalization capabilities of learning algorithms”</p></div></div></section>'''
 
 def pub_row(p):
- search=' '.join([p['title'],str(p['year']),p['venue'],p['topic'],p['summary'],*p['authors']]).lower()
+ search=' '.join([p['title'],str(p['year']),p['venue'],p['topic'],p['summary'],p.get('arxiv') or '',*p['authors']]).lower()
  return '<article class="pub-row" data-topic="'+p['topic']+'" data-search="'+E(search,quote=True)+'"><div class="pub-topline"><span class="pub-topic">'+p['topic']+'</span><span>·</span><span>'+E(p['venue'])+'</span></div><h3><a href="'+internal(p['slug'])+'">'+E(p['title'])+'</a></h3><p class="authors">'+authors(p)+'</p><p class="pub-summary">'+E(p['summary'])+'</p>'+resource_links(p)+'</article>'
 
 def publications():
  groups=defaultdict(list)
  for p in reversed(PUBS):groups[p['year']].append(p)
- return '''<header class="page-head"><p class="eyebrow">Research &amp; writing</p><h1>Publications</h1><p>Selected papers on kissing numbers, kernel methods, constraint satisfaction, language modeling, and other machine learning topics. Explore each paper for a short overview and accompanying resources.</p></header><div class="search-box">'''+icon('search')+'''<label class="sr-only" for="publication-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Search publications</label><input id="publication-search" type="search" placeholder="Search by title, author, keyword, or year…" autocomplete="off"><button class="search-clear" aria-label="Clear search" hidden>'''+icon('close')+'''</button></div><div class="filter-line"><div class="filters" role="group" aria-label="Filter publications by topic">'''+''.join('<button class="filter" data-topic="'+t+'" aria-pressed="'+str(t=='All').lower()+'">'+label+'</button>' for t,label in [('All','All research'),('Kissing numbers','Kissing numbers'),('Kernel methods','Kernel methods'),('Constraint satisfaction','Constraint satisfaction'),('Language modeling','Language modeling'),('Other ML','Other ML')])+'''</div><span id="result-count" class="results-count" role="status" aria-live="polite">'''+str(len(PUBS))+''' publications</span></div><div id="publication-list">'''+''.join('<section class="year-group" aria-label="Publications from '+str(y)+'"><h2 class="year-heading">'+str(y)+'</h2>'+''.join(pub_row(p) for p in groups[y])+'</section>' for y in sorted(groups,reverse=True))+'''</div><div id="no-results" class="no-results" hidden><h2>No matching publications</h2><p>Try another title, author, or research topic.</p><button class="button" id="reset-filters">Clear all filters</button></div>'''
+ return '''<header class="page-head"><p class="eyebrow">Research &amp; writing</p><h1>Publications</h1><p>Selected papers on cryptography, kissing numbers, kernel methods, constraint satisfaction, language modeling, and other machine learning topics. Explore each paper for a short overview and accompanying resources.</p></header><div class="search-box">'''+icon('search')+'''<label class="sr-only" for="publication-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Search publications</label><input id="publication-search" type="search" placeholder="Search by title, author, keyword, or year…" autocomplete="off"><button class="search-clear" aria-label="Clear search" hidden>'''+icon('close')+'''</button></div><div class="filter-line"><div class="filters" role="group" aria-label="Filter publications by topic">'''+''.join('<button class="filter" data-topic="'+t+'" aria-pressed="'+str(t=='All').lower()+'">'+label+'</button>' for t,label in [('All','All research'),('Kissing numbers','Kissing numbers'),('Kernel methods','Kernel methods'),('Constraint satisfaction','Constraint satisfaction'),('Language modeling','Language modeling'),('Other ML','Other ML')])+'''</div><span id="result-count" class="results-count" role="status" aria-live="polite">'''+str(len(PUBS))+''' publications</span></div><div id="publication-list">'''+''.join('<section class="year-group" aria-label="Publications from '+str(y)+'"><h2 class="year-heading">'+str(y)+'</h2>'+''.join(pub_row(p) for p in groups[y])+'</section>' for y in sorted(groups,reverse=True))+'''</div><div id="no-results" class="no-results" hidden><h2>No matching publications</h2><p>Try another title, author, or research topic.</p><button class="button" id="reset-filters">Clear all filters</button></div>'''
 
 def video_url(p):
  return p.get('video_url') or 'https://www.youtube.com/watch?v='+p['video']
@@ -124,6 +108,8 @@ def bibtex(p):
 
 def paper_illustration(p):
  f=FIGURES[p['slug']]
+ if 'render' in f:
+  return f['render'](R+'assets/papers/')
  if 'plate' in f:return plate_html(f['plate'])
  src=R+'assets/papers/'+p['slug']+'.svg'
  return '<figure class="paper-visual"><a class="paper-visual-image" href="'+src+'" target="_blank" rel="noopener" aria-label="View full-size illustration for '+E(p['title'],quote=True)+'"><img src="'+src+'" width="1000" height="480" alt="'+E(f['alt'],quote=True)+'" decoding="async"></a><figcaption><div class="paper-visual-meta"><span>'+E(f['kind'])+'</span><a href="'+src+'" target="_blank" rel="noopener">View full size '+icon('external')+'</a></div><p>'+E(f['caption'])+' <a class="visual-source" href="'+E(f['source_url'],quote=True)+'" target="_blank" rel="noopener noreferrer">Research source '+icon('external')+'</a></p></figcaption></figure>'
@@ -147,11 +133,11 @@ def plate_html(pl):
  if pl.get('table'):
   t=pl['table']
   h+='<div class="plate-table-wrap"><table class="plate-table"><caption>'+E(t['caption'])+'</caption><thead><tr>'+''.join('<th scope="col"'+(' class="n"' if i in (1,2,3) else '')+'>'+E(x)+'</th>' for i,x in enumerate(t['head']))+'</tr></thead><tbody>'+''.join('<tr>'+''.join(('<th scope="row" class="n">' if i==0 else '<td'+(' class="n"' if i in (1,2,3) else '')+'>')+E(x)+('</th>' if i==0 else '</td>') for i,x in enumerate(row))+'</tr>' for row in t['rows'])+'</tbody></table></div>'
- figs=''.join('<figure class="plate-fig"><h3>'+E(fig['title'])+'</h3>'+plate_image(fig,fig['title'])+'<figcaption>'+E(fig['caption'])+'</figcaption></figure>' for fig in pl['figs'])
+ figs=''.join('<figure class="plate-fig'+(' wide' if fig.get('wide') else '')+'"><h3>'+E(fig['title'])+'</h3>'+plate_image(fig,fig['title'])+'<figcaption>'+E(fig['caption'])+'</figcaption></figure>' for fig in pl['figs'])
  notes='<div class="plate-notes"><h3>Reading the drawings</h3><ul>'+''.join('<li><b>'+E(a)+'</b> '+E(b)+'</li>' for a,b in pl['notes'])+'</ul></div>'
  if len(pl['figs'])==1:h+='<div class="plate-figs single">'+figs+notes+'</div>'
  else:h+='<div class="plate-figs">'+figs+'</div>'+notes
- h+='<p class="plate-source">All drawings are original and computed from the definitions in the paper. <a class="visual-source" href="'+E(pl['source_url'],quote=True)+'" target="_blank" rel="noopener noreferrer">Research source '+icon('external')+'</a></p></section>'
+ h+='<p class="plate-source">'+E(pl.get('source_note','All drawings are original and computed from the definitions in the paper.'))+' <a class="visual-source" href="'+E(pl['source_url'],quote=True)+'" target="_blank" rel="noopener noreferrer">Research source '+icon('external')+'</a></p></section>'
  return h
 
 def publication_detail(p):
@@ -225,10 +211,9 @@ def main():
  for f in (ROOT/'assets').iterdir():shutil.copy2(f,DIST/'assets'/f.name)
  (DIST/'assets/papers').mkdir(exist_ok=True)
  for slug,figure in FIGURES.items():
-  if 'plate' in figure:
+  if 'files' in figure:
    for f in figure['files']:shutil.copy2(f,DIST/'assets/papers'/f.name)
   else:(DIST/'assets/papers'/f'{slug}.svg').write_text(figure['svg'], encoding='utf-8')
- (DIST/'assets/cell.svg').write_text(cell_svg(), encoding='utf-8')
  (DIST/'assets/favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#246c67"/><text x="32" y="41" text-anchor="middle" fill="#fbfaf7" font-family="Georgia,serif" font-size="29">RT</text></svg>', encoding='utf-8')
  layout(home(),'index.html')
  layout(publications(),'publications/index.html','Publications — Rustem Takhanov','publications')
@@ -252,7 +237,8 @@ def main():
    else:z.write(f,relative)
   z.writestr('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('  <url><loc>'+E(url)+'</loc></url>\n' for url in page_urls)+'</urlset>\n')
   z.writestr('robots.txt','User-agent: *\nAllow: /\nDisallow: /_source/\n\nSitemap: '+GITHUB_SITE_URL+'sitemap.xml\n')
-  for f in [ROOT/'build.py',ROOT/'README.md',ROOT/'SOURCE_NOTES.md',ROOT/'GITHUB_PAGES.md',*sorted((ROOT/'content').glob('*.json')),*sorted((ROOT/'assets').glob('*')),*sorted((ROOT/'illustrations').glob('*.py')),*sorted((ROOT/'illustrations/kissing_svg').glob('*.svg')),*sorted((ROOT/'tools/kissing_figures').glob('*.py')),*sorted((ROOT/'tools/kissing_figures').glob('*.md'))]:
+  figure_assets = sorted({path for figure in FIGURES.values() for path in figure.get('files', [])})
+  for f in [ROOT/'build.py',ROOT/'README.md',ROOT/'SOURCE_NOTES.md',ROOT/'GITHUB_PAGES.md',*sorted((ROOT/'content').glob('*.json')),*sorted((ROOT/'assets').glob('*')),*sorted((ROOT/'illustrations').glob('*.py')),*figure_assets,*sorted((ROOT/'tools').glob('*_figures.py')),*sorted((ROOT/'tools/kissing_figures').glob('*.py')),*sorted((ROOT/'tools/kissing_figures').glob('*.md'))]:
    if f.exists():z.write(f,'_source/'+str(f.relative_to(ROOT)))
   z.writestr('README.md',(ROOT/'GITHUB_PAGES.md').read_text(encoding='utf-8'))
  print('Built',len(list(DIST.rglob('*.html'))),'HTML pages and GitHub Pages download.')

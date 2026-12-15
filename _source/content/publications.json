@@ -781,8 +781,35 @@
       {
         "label": "AIST 2026",
         "url": "https://aistconf.org/"
+      },
+      {
+        "label": "Earlier CCIS volume (AIST 2023)",
+        "url": "https://link.springer.com/book/9783031670077"
       }
     ],
     "arxiv": "2611.00927"
+  },
+  {
+    "slug": "learning-from-modular-bits",
+    "title": "Learning from Modular Bits with an Application to Post-Quantum Encryption",
+    "year": 2026,
+    "venue": "Preprint",
+    "topic": "Other ML",
+    "authors": [
+      "Rustem Takhanov"
+    ],
+    "summary": "Can a single multiplier explain a list of observations when each reveals just one fixed bit of a modular product?",
+    "detail": "For any efficiently chosen bit position, deciding whether such a multiplier exists is NP-hard in the worst case under randomized reductions. The paper also proposes a public-key encryption scheme that uses the least significant bit of each product. A separate reduction relates its security to the worst-case Gap Shortest Vector Problem on lattices via scalar Learning With Errors.",
+    "resources": [
+      {
+        "label": "arXiv:2612.17488",
+        "url": "https://arxiv.org/abs/2612.17488"
+      },
+      {
+        "label": "Paper PDF",
+        "url": "https://arxiv.org/pdf/2612.17488"
+      }
+    ],
+    "arxiv": "2612.17488"
   }
 ]

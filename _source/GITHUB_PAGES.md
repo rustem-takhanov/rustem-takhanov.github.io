@@ -1,15 +1,15 @@
 # Rustem Takhanov — GitHub Pages publishing guide
 
-This folder contains the preliminary academic website: 30 publications, Talks
+This folder contains the preliminary academic website: 31 publications, Talks
 (including AIST 2026 and the SCAI seminar), Teaching with six lecture videos and the course archive,
 Miscellaneous with five press articles, Links, and all local images and assets
-(37 research illustrations across 30 paper pages: 11 figures for four kissing-number papers and 26 other illustrations),
+(59 research SVGs and one PNG figure for the 31 paper pages and the home page),
 and editable source in `_source/`. The site is already built; no installation
 or build command is needed to publish it. Linked papers, videos, and other
 external resources remain hosted by their original providers.
 
 The package is configured for **https://rustem-takhanov.github.io/** and includes canonical
-URLs for all 36 HTML pages, page descriptions, `sitemap.xml`, and `robots.txt`.
+URLs for all 37 HTML pages, page descriptions, `sitemap.xml`, and `robots.txt`.
 
 ## If the site is currently at /takhanov/
 
@@ -35,10 +35,10 @@ Pages deployment finishes. Renaming the repository preserves its files.
    files `index.html`, `sitemap.xml`, `robots.txt`, `README.md`, and `.nojekyll`.
    The root `index.html` must appear at the top level of the repository.
    Do not upload the ZIP itself or put everything inside an extra outer folder.
-   GitHub's browser uploader accepts at most 100 files at once, so upload
-   `_source` in a separate second batch if you want to keep the editable source
-   in the repository. It is not needed to display the website. Keep it locally
-   in either case so you can rebuild later.
+   To stay within GitHub’s 100-file upload limit, upload the `assets` folder
+   first and the other website folders and root files in a second batch.
+   Keep `_source` locally for rebuilding. You can upload it in a third batch
+   if you also want the editable source in the repository.
 4. Use the commit message **Publish preliminary academic website** and commit
    directly to **main**. If you chose a new branch, merge its pull request into
    main before continuing.
