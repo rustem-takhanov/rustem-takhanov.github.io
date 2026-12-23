@@ -18,12 +18,14 @@ A custom, dependency-free static site inspired by the AcademicPages layout. The 
 - `illustrations/gradient_informativeness.py` and its assets contain the Figure 2 comparison, the two-factor diagram, and both applications. Run `python tools/gradient_informativeness_figures.py` with NumPy and Matplotlib to regenerate the common-scale and close-up curves. Pass `--paper` the arXiv v1 PDF to extract the original Figure 2 panels with PyMuPDF.
 - `illustrations/modular_bits.py` and `illustrations/modular_bits_svg/`: the figure plate for Learning from Modular Bits (captions, ledger, notes and three pre-generated SVG files) and the wheel thumbnail shown on the home page (a fourth SVG file). The SVG files are produced by `tools/modular_bits_figures.py`, which checks every toy instance it draws and reuses the drawing helpers in `tools/kissing_figures/` (fontTools and Matplotlib needed there only; set `KISSING_FONT_DIR` as described in that folder's README).
 - `illustrations/multilayer_rf.py` and `illustrations/multilayer_rf_svg/`: the figure plate for Multi-layer random features (captions, ledger, notes and three pre-generated SVG files). The SVG files are produced by `tools/multilayer_rf_figures.py`, which samples about three million random networks with fixed seeds, checks the numbers it draws and takes about two minutes (NumPy, fontTools and Matplotlib needed there only; set `KISSING_FONT_DIR` as for the other plates).
+- `illustrations/plates.py`: the shared helper for the figure plates added on 2026-12-23 (palette names, the size of each SVG read from the file, the list of files of a plate).
+- `illustrations/constraints.py`, `kernels.py`, `language.py`, `learning.py` and `latin_cubes.py`, with the folders `constraints_svg/`, `kernels_svg/`, `language_svg/`, `learning_svg/` and `latin_cubes_svg/`: the figure plates of the other 22 paper pages (titles, captions, ledgers, tables, notes and 49 pre-generated SVG files). The SVG files are produced by the scripts in `tools/` listed in `tools/README.md`; each script computes what it draws, checks it and stops if a check fails (NumPy, fontTools and Matplotlib needed there only, SciPy for the kernel figures and Pillow for the learning figures; set `KISSING_FONT_DIR` as for the other plates).
 - `assets/style.css`: typography, color, spacing, and responsive layout.
 - `assets/site.js`: publication filters, citation copying, opt-in media previews, and the interactive 24-cell.
 
 Each build replaces the generated `dist/` directory to exclude obsolete pages,
 figures, and temporary preview files. Make edits in the source directories above.
-All text reads and writes use UTF-8 explicitly. The package contains 59 research SVGs and one PNG figure.
+All text reads and writes use UTF-8 explicitly. The package contains 86 research SVGs and one PNG figure.
 
 Run `python3 build.py`. The output is in `dist/`. It includes a portable GitHub Pages download in `dist/downloads/`.
 

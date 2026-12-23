@@ -50,7 +50,7 @@ def layout(body,path,title='Rustem Takhanov',active='',description=None):
  prefix='../'*(len(Path(path).parts)-1) or './'
  nav=''.join('<a href="'+R+route+'/"'+(' aria-current="page"' if active==route else '')+'>'+label+'</a>' for route,label in [('publications','Publications'),('talks','Talks'),('teaching','Teaching'),('miscellaneous','Miscellaneous'),('links','Links')])
  social=''.join('<a href="'+E(url,quote=True)+'"'+(' target="_blank" rel="noopener noreferrer"' if url.startswith('https') else '')+'>'+icon(ico)+label+'</a>' for ico,label,url in [
-  ('mail','Email','mailto:rustem.takhanov@nu.edu.kz'),('scholar','Google Scholar','https://scholar.google.com/citations?user=DjIrpP8AAAAJ&hl=en'),('code','GitHub','https://github.com/k-nic'),('building','University profile','https://research.nu.edu.kz/en/persons/rustem-takhanov/')])
+  ('mail','Email','mailto:rustem.takhanov@nu.edu.kz'),('scholar','Google Scholar','https://scholar.google.com/citations?user=DjIrpP8AAAAJ&hl=en'),('code','GitHub','https://github.com/k-nic')])
  description=description or 'Rustem Takhanov, Assistant Professor of Mathematics at Nazarbayev University. Research in machine learning, kernel methods, constraint satisfaction, and kissing arrangements.'
  doc='''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fbfaf7">
@@ -106,6 +106,11 @@ def bibtex(p):
  fields.append(('url',p['resources'][0]['url']))
  return '@'+kind+'{takhanov'+str(p['year'])+p['slug'].replace('-','')+',\n'+',\n'.join('  '+k+' = {'+v+'}' for k,v in fields)+'\n}'
 
+def keep_compounds(text):
+ # Escaped heading text in which a hyphenated compound ('841-point', 'High-frequency') stays on one line;
+ # the stylesheet balances the lines of these headings, and a break after the hyphen would read badly.
+ return ' '.join('<span class="nb">'+E(w)+'</span>' if ('-' in w.strip('-') or '–' in w.strip('–')) else E(w) for w in text.split(' '))
+
 def paper_illustration(p):
  f=FIGURES[p['slug']]
  if 'render' in f:
@@ -121,10 +126,16 @@ def plate_image(fig,label,lazy=True):
 def swatches(colours):
  return '<span class="plate-swatches" aria-hidden="true">'+''.join('<span class="sw" style="background:'+c+'"></span>' for c in colours)+'</span>'
 
+def table_cell_class(t,i,body):
+ # A plate table may say which columns hold numbers ('numeric': one flag per column);
+ # without it the first four columns are numeric, as in the kissing-number tables.
+ if 'numeric' in t:return ' class="n"' if t['numeric'][i] else ''
+ return ' class="n"' if (i in (1,2,3) or (body and i==0)) else ''
+
 def plate_html(pl):
  hero=pl['hero']
  full=R+'assets/papers/'+hero['file']
- h='<section class="plate" aria-labelledby="plate-title"><header class="plate-head"><p class="plate-eyebrow">'+E(pl['eyebrow'])+'</p><h2 class="plate-title" id="plate-title">'+E(pl['title'])+'</h2><p class="plate-lede">'+E(pl['lede'])+'</p></header>'
+ h='<section class="plate" aria-labelledby="plate-title"><header class="plate-head"><p class="plate-eyebrow">'+E(pl['eyebrow'])+'</p><h2 class="plate-title" id="plate-title">'+keep_compounds(pl['title'])+'</h2><p class="plate-lede">'+E(pl['lede'])+'</p></header>'
  h+='<figure class="plate-hero">'+plate_image(hero,pl['title'],lazy=False)+'<figcaption>'+E(hero['caption'])+' <a class="plate-link" href="'+full+'" target="_blank" rel="noopener">View full size'+icon('external')+'</a></figcaption></figure>'
  h+='<div class="plate-ledger'+(' cols-2' if len(pl['ledger'])==4 else '')+'">'+''.join('<div class="plate-part">'+swatches(part['swatches'])+'<div><h3>'+E(part['name'])+' <span class="num">'+E(part['count'])+'</span></h3><p>'+E(part['text'])+'</p></div></div>' for part in pl['ledger'])+'</div>'
  if pl.get('census'):
@@ -132,7 +143,7 @@ def plate_html(pl):
   h+='<figure class="plate-census"><figcaption>'+E(c['label'])+'</figcaption><div class="census-bar" role="img" aria-label="'+E(', '.join(str(n)+' '+name for n,_,name in c['parts']),quote=True)+'">'+''.join('<span style="flex:'+str(n)+' 1 0;background:'+col+'"></span>' for n,col,_ in c['parts'])+'</div><ul class="census-key">'+''.join('<li>'+swatches([col])+'<span class="num">'+'{:,}'.format(n)+'</span> '+E(name)+'</li>' for n,col,name in c['parts'])+'<li class="census-total"><span class="num">'+'{:,}'.format(total)+'</span> in all</li></ul></figure>'
  if pl.get('table'):
   t=pl['table']
-  h+='<div class="plate-table-wrap"><table class="plate-table"><caption>'+E(t['caption'])+'</caption><thead><tr>'+''.join('<th scope="col"'+(' class="n"' if i in (1,2,3) else '')+'>'+E(x)+'</th>' for i,x in enumerate(t['head']))+'</tr></thead><tbody>'+''.join('<tr>'+''.join(('<th scope="row" class="n">' if i==0 else '<td'+(' class="n"' if i in (1,2,3) else '')+'>')+E(x)+('</th>' if i==0 else '</td>') for i,x in enumerate(row))+'</tr>' for row in t['rows'])+'</tbody></table></div>'
+  h+='<div class="plate-table-wrap"><table class="plate-table"><caption>'+E(t['caption'])+'</caption><thead><tr>'+''.join('<th scope="col"'+table_cell_class(t,i,False)+'>'+E(x)+'</th>' for i,x in enumerate(t['head']))+'</tr></thead><tbody>'+''.join('<tr>'+''.join(('<th scope="row"'+table_cell_class(t,i,True)+'>' if i==0 else '<td'+table_cell_class(t,i,True)+'>')+E(x)+('</th>' if i==0 else '</td>') for i,x in enumerate(row))+'</tr>' for row in t['rows'])+'</tbody></table></div>'
  figs=''.join('<figure class="plate-fig'+(' wide' if fig.get('wide') else '')+'"><h3>'+E(fig['title'])+'</h3>'+plate_image(fig,fig['title'])+'<figcaption>'+E(fig['caption'])+'</figcaption></figure>' for fig in pl['figs'])
  notes='<div class="plate-notes"><h3>Reading the drawings</h3><ul>'+''.join('<li><b>'+E(a)+'</b> '+E(b)+'</li>' for a,b in pl['notes'])+'</ul></div>'
  if len(pl['figs'])==1:h+='<div class="plate-figs single">'+figs+notes+'</div>'
@@ -142,7 +153,7 @@ def plate_html(pl):
 
 def publication_detail(p):
  status='<p class="publication-status">'+E(p['forthcoming'])+'</p>' if p.get('forthcoming') else ''
- body='<a class="back-link" href="'+R+'publications/">'+icon('back')+' All publications</a><article><header class="article-head"><div class="article-meta"><span>'+str(p['year'])+'</span><span>·</span><span>'+E(p['venue'])+'</span><span class="tag">'+p['topic']+'</span></div><h1 class="article-title">'+E(p['title'])+'</h1><p class="authors">'+authors(p)+'</p>'+status+paper_actions(p)+'</header>'+paper_illustration(p)+'<section class="article-text"><h2>About this paper</h2><p class="lead">'+E(p['summary'])+'</p><p>'+E(p['detail'])+'</p></section>'
+ body='<a class="back-link" href="'+R+'publications/">'+icon('back')+' All publications</a><article><header class="article-head"><div class="article-meta"><span>'+str(p['year'])+'</span><span>·</span><span>'+E(p['venue'])+'</span><span class="tag">'+p['topic']+'</span></div><h1 class="article-title">'+keep_compounds(p['title'])+'</h1><p class="authors">'+authors(p)+'</p>'+status+paper_actions(p)+'</header>'+paper_illustration(p)+'<section class="article-text"><h2>About this paper</h2><p class="lead">'+E(p['summary'])+'</p><p>'+E(p['detail'])+'</p></section>'
  if p.get('interactive'):
   body+='''<section class="article-section"><h2>A building block in four dimensions</h2><div class="geometry-panel"><div class="geometry-top"><strong>The regular 24-cell</strong><span>24 vertices &nbsp;·&nbsp; 96 edges</span></div><canvas id="cell-canvas" role="img" aria-label="An adjustable two-dimensional orthogonal projection of a regular 24-cell in four dimensions. Gold points are the eight signed coordinate vectors; green points are the sixteen half-integer vertices."></canvas><div class="geometry-controls"><label for="rotation">Rotation <input id="rotation" type="range" min="0" max="360" value="41" aria-label="Four-dimensional rotation in degrees"></label><button id="play-rotation" aria-pressed="false">Play</button><button id="reset-rotation">Reset</button></div></div><p class="geometry-caption">Rotate a 2D orthogonal projection of the 24-cell in ℝ⁴. Gold vertices are the eight signed coordinate vectors; green vertices are the sixteen vectors (±½, ±½, ±½, ±½). The projection illustrates one four-dimensional building block of the paper’s construction.</p></section>'''
  if p.get('video'):body+='<section class="article-section"><h2>Recorded presentation</h2>'+video_block(p)+'</section>'
@@ -175,7 +186,7 @@ def link_row(label,description,url,ext=True):
  return '<a class="link-row" href="'+E(url,quote=True)+'"'+(' target="_blank" rel="noopener noreferrer"' if ext else '')+'><div><strong>'+E(label)+'</strong><p>'+E(description)+'</p></div>'+icon('external' if ext else 'arrow')+'</a>'
 
 def links():
- return '''<header class="page-head"><p class="eyebrow">Elsewhere &amp; resources</p><h1>Links</h1><p>Research profiles, teaching materials, and useful resources.</p></header><section class="resource-group"><h2>Find me online</h2>'''+link_row('Google Scholar','Publications and citations.','https://scholar.google.com/citations?user=DjIrpP8AAAAJ&hl=en')+link_row('GitHub','Code, computational experiments, and research materials.','https://github.com/k-nic')+link_row('Nazarbayev University','My institutional profile and research activity.','https://research.nu.edu.kz/en/persons/rustem-takhanov/')+'''</section><section class="resource-group"><h2>Teaching</h2>'''+link_row('Course materials','Data Analysis and Statistical Learning; Optimization Methods and Techniques. Spring 2019.',R+'teaching/',False)+'''</section><section class="resource-group"><h2>On my reading list</h2>'''+link_row('Off the Convex Path','Perspectives on optimization and machine learning.','https://www.offconvex.org/')+link_row('Alpha Vantage','Financial market data and APIs.','https://www.alphavantage.co/')+link_row('Digital library genlibrusec','A digital library catalog.','http://gen.lib.rus.ec/')+'''</section><section class="resource-group"><h2>Get in touch</h2>'''+link_row('Email','rustem.takhanov@nu.edu.kz','mailto:rustem.takhanov@nu.edu.kz',False)+link_row('PGP public key','Public key for encrypted correspondence.','https://drive.google.com/file/d/1xEQizYiVIZcfARuZACGXgnUNblOkgNZV/view?usp=sharing')+'</section>'
+ return '''<header class="page-head"><p class="eyebrow">Elsewhere &amp; resources</p><h1>Links</h1><p>Research profiles, teaching materials, and useful resources.</p></header><section class="resource-group"><h2>Find me online</h2>'''+link_row('Google Scholar','Publications and citations.','https://scholar.google.com/citations?user=DjIrpP8AAAAJ&hl=en')+link_row('GitHub','Code, computational experiments, and research materials.','https://github.com/k-nic')+'''</section><section class="resource-group"><h2>Teaching</h2>'''+link_row('Course materials','Data Analysis and Statistical Learning; Optimization Methods and Techniques. Spring 2019.',R+'teaching/',False)+'''</section><section class="resource-group"><h2>On my reading list</h2>'''+link_row('Off the Convex Path','Perspectives on optimization and machine learning.','https://www.offconvex.org/')+link_row('Alpha Vantage','Financial market data and APIs.','https://www.alphavantage.co/')+link_row('Digital library genlibrusec','A digital library catalog.','http://gen.lib.rus.ec/')+'''</section><section class="resource-group"><h2>Get in touch</h2>'''+link_row('Email','rustem.takhanov@nu.edu.kz','mailto:rustem.takhanov@nu.edu.kz',False)+link_row('PGP public key','Public key for encrypted correspondence.','https://drive.google.com/file/d/1xEQizYiVIZcfARuZACGXgnUNblOkgNZV/view?usp=sharing')+'</section>'
 
 def teaching():
  rows=json.loads((ROOT/'content/teaching.json').read_text(encoding='utf-8'))

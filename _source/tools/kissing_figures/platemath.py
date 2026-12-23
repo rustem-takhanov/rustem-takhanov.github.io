@@ -16,7 +16,7 @@ text chunk.
 Supported: letters, digits, _ and ^ (nested), {groups}, \\text{}, \\mathrm{},
 \\mathsf{}, \\mathbb{F}, Greek letters, the operators in SYMBOLS, spacing
 commands (\\, \\; \\quad \\enspace), \\sample (a left arrow with a small $),
-\\frac{a}{b}, \\bmod, \\pmod{p}, the accents \\tilde{} and \\hat{}, \\sqrt{},
+\\frac{a}{b}, \\bmod, \\pmod{p}, the accents \\tilde{}, \\hat{} and \\bar{}, \\sqrt{},
 \\mathcal{}, operator names such as \\cos and \\log, and \\col{#rrggbb}{...} for coloured parts.
 \\big and \\left/\\right are accepted and ignored (delimiters keep their size).
 """
@@ -38,20 +38,28 @@ SYMBOLS = {
     'times': '×', 'otimes': '⊗', 'ldots': '…', 'dots': '…', 'cdot': '·',
     'sum': '∑', 'prod': '∏', 'lfloor': '⌊', 'rfloor': '⌋', 'iff': '⟺',
     'pm': '±', 'neq': '≠', 'mid': '|', '{': '{', '}': '}', 'minus': '−',
-    'cap': '∩', 'oplus': '⊕', '|': '‖', 'lVert': '‖', 'rVert': '‖', 'infty': '∞',
+    'cap': '∩', 'oplus': '⊕', 'odot': '⊙', 'asymp': '≍', '|': '‖', 'lVert': '‖', 'rVert': '‖', 'infty': '∞',
     'top': '⊤', 'perp': '⊥', 'parallel': '∥', 'langle': '⟨', 'rangle': '⟩', 'propto': '∝',
+    'wedge': '∧', 'vee': '∨', 'neg': '¬', 'subseteq': '⊆', 'subset': '⊂', 'supseteq': '⊇', 'cup': '∪',
+    'emptyset': '∅', 'forall': '∀', 'exists': '∃', 'Rightarrow': '⇒', 'downarrow': '↓', 'uparrow': '↑',
+    'rightarrow': '→', 'leftrightarrow': '↔', 'circ': '∘', 'ast': '∗', 'star': '⋆', 'setminus': '∖',
+    'll': '≪', 'gg': '≫', 'lesssim': '≲', 'nabla': '∇', 'partial': '∂', 'int': '∫', 'cdots': '⋯', 'ne': '≠',
+    'notin': '∉', 'ni': '∋', 'succ': '≻', 'prec': '≺', 'succeq': '⪰', 'preceq': '⪯', 'sqcup': '⊔', 'sqcap': '⊓',
+    'bot': '⊥', 'bullet': '•', 'prime': '′', 'ngeq': '≱', 'nrightarrow': '↛', 'hookrightarrow': '↪',
 }
 UPGREEK = {'Sigma': 'Σ', 'Lambda': 'Λ', 'Theta': 'Θ', 'Omega': 'Ω', 'Gamma': 'Γ', 'Delta': 'Δ',
            'Pi': 'Π', 'Phi': 'Φ', 'Psi': 'Ψ'}
-CALLIGRAPHIC = {'N': '𝒩', 'H': 'ℋ', 'L': 'ℒ', 'O': '𝒪', 'P': '𝒫', 'F': 'ℱ', 'K': '𝒦'}
+CALLIGRAPHIC = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                        '𝒜ℬ𝒞𝒟ℰℱ𝒢ℋℐ𝒥𝒦ℒℳ𝒩𝒪𝒫𝒬ℛ𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵'))
 BLACKBOARD = {'F': '𝔽', 'Z': 'ℤ', 'R': 'ℝ', 'N': 'ℕ', 'P': 'ℙ', 'E': '𝔼', 'Q': 'ℚ'}
-REL = set('=<>') | set('∈≤≥≈≡←→↦∼⟺≠∝')
-BIN = set('+−×⊗·±∩⊕')
+REL = set('=<>') | set('∈≤≥≈≡←→↦∼⟺≠∝⊆⊂⊇⇒↔≪≫≲∉∋≻≺⪰⪯↓↑≱↛↪≍')
+BIN = set('+−×⊗·±∩⊕∧∨∪∘∗⋆∖⊔⊓⊙')
 OPEN = set('([{⌊⟨')
 CLOSE = set(')]}⌋⟩')
 PUNCT = set(',;')
-BIGOP = set('∑∏')
-FUNCS = {'cos', 'sin', 'exp', 'log', 'min', 'max', 'arg', 'dim', 'span', 'tr'}   # upright operator names
+BIGOP = set('∑∏∫')
+FUNCS = {'cos', 'sin', 'exp', 'log', 'min', 'max', 'arg', 'dim', 'span', 'tr', 'sup', 'inf', 'Pr', 'ln', 'gcd',
+         'det', 'lim', 'tanh', 'rank'}   # upright operator names
 
 SCRIPT = 0.72          # script size relative to its parent
 SUB_SHIFT = 0.24       # em of the parent, downwards
@@ -96,7 +104,7 @@ def _first_chars(nodes):
     for node in nodes:
         if node[0] == 'chars' and node[2]:
             return node
-        if node[0] in ('group', 'tilde', 'sqrt'):
+        if node[0] in ('group', 'tilde', 'sqrt', 'overline'):
             found = _first_chars(node[1])
             if found:
                 return found
@@ -242,12 +250,16 @@ class _Parser:
             return ('chars', 'serif', UPGREEK[name], 'ord', None)
         if name == 'mathcal':
             return ('chars', 'math', CALLIGRAPHIC[self.raw_group()], 'ord', None)
+        if name in ('nolimits', 'limits', 'displaystyle'):
+            return None
         if name == 'tilde':
             return ('tilde', [self.atom()])
         if name == 'hat':
             return ('accent', 'ˆ', [self.atom()])
         if name == 'sqrt':
             return ('sqrt', [self.atom()])
+        if name in ('bar', 'overline'):
+            return ('overline', [self.atom()])
         if name in SYMBOLS:
             ch = SYMBOLS[name]
             return ('chars', 'math' if ch not in '{}' else 'serif', ch, _cls(ch), None)
@@ -289,6 +301,8 @@ class _Parser:
             return ('space', -THIN)
         if name == 'quad':
             return ('space', 1.0)
+        if name == 'qquad':
+            return ('space', 2.0)
         if name == 'enspace':
             return ('space', 0.5)
         if name in ('left', 'right', 'big', 'Big', 'bigl', 'bigr', 'Bigl', 'Bigr'):
@@ -452,6 +466,17 @@ def _layout(nodes, size, shift, fill, script, runs, rules=None, x_at=0.0):
                               shift - (top - 0.03) * size, 0.055 * size, fill))
             width += wr + wi + 0.06 * size
             pending += 0.06 * size
+        elif kind == 'overline':
+            start = x_at + width + pending
+            runs.append(Run('serif', '', size, shift, pending, fill))
+            pending = 0.0
+            wi = _layout(node[1], size, shift, fill, script, runs, rules, start)
+            first = _first_chars(node[1]) or ('chars', 'serif-i', 'x', 'ord', None)
+            top = glyph_top(first[1], first[2][0])
+            slant = 0.07 * size if first[1] == 'serif-i' else 0.0
+            if rules is not None:
+                rules.append((start + slant + 0.02 * size, start + wi + slant, shift - (top + 0.1) * size, 0.05 * size, fill))
+            width += wi
         elif kind == 'frac':
             fs = size * 0.8
             tmp_n, tmp_d = [], []
