@@ -3,7 +3,7 @@
 This folder contains the preliminary academic website: 31 publications, Talks
 (including AIST 2026 and the SCAI seminar), Teaching with six lecture videos and the course archive,
 Miscellaneous with five press articles, Links, and all local images and assets
-(59 research SVGs and one PNG figure for the 31 paper pages and the home page),
+(86 research SVGs and one PNG figure for the 31 paper pages and the home page),
 and editable source in `_source/`. The site is already built; no installation
 or build command is needed to publish it. Linked papers, videos, and other
 external resources remain hosted by their original providers.

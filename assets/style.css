@@ -34,6 +34,16 @@ main{min-width:0}.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:upp
 @media(max-width:860px){.plate-figs{grid-template-columns:minmax(0,1fr)}.plate-ledger.cols-2{grid-template-columns:minmax(0,1fr)}.plate-figs.single .plate-notes{margin-top:4px}}
 @media(max-width:720px){.plate{padding:16px 14px 16px;border-radius:10px;margin-bottom:30px}.plate-title{font-size:25px}.plate-lede{font-size:14px}.plate-notes ul{grid-template-columns:minmax(0,1fr)}.census-total{margin-left:0}}
 @media print{.plate{break-inside:avoid;background:none;padding:0}.plate-link{display:none}}
+/* Publication pages: shared polish of titles, captions, figure frames, tables and related links. */
+.article-title,.plate-title,.plate-fig h3,.plate-notes h3,.plate-table caption,.article-text h2,.article-section h2{text-wrap:balance}
+.plate-lede,.plate figcaption,.plate-part p,.plate-notes li,.plate-source,.article-text p{text-wrap:pretty}
+.nb{white-space:nowrap}
+.gradient-study h2,.gradient-study h3,.dimension-study h2,.dimension-study h3{text-wrap:balance}.gradient-study p,.dimension-study p{text-wrap:pretty}
+.plate{border:1px solid #dde4eb}.plate-hero figcaption{max-width:720px}
+.plate-image{border:1px solid #d2dbe4;cursor:zoom-in;transition:border-color .16s ease,box-shadow .16s ease}.plate-image:hover{border-color:#9fb0c1;box-shadow:0 8px 20px -14px rgba(21,32,43,.45)}
+.plate-table tbody tr{transition:background-color .12s ease}.plate-table tbody tr:hover{background:rgba(21,32,43,.04)}
+.related-list a{transition:color .14s ease}.related-list a .icon{transition:transform .16s ease}.related-list a:hover{color:var(--ink);text-decoration:none}.related-list a:hover .icon{transform:translateX(4px)}
+@media print{.plate,.plate-image{border:0}}
 
 /* Teaching, press coverage, and the expanded main navigation. */
 .nav{gap:clamp(18px,2.4vw,32px)}.nav a{white-space:nowrap}
